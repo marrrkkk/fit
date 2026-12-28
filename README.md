@@ -1,81 +1,49 @@
 # fit
 
-A CPU-only JPEG compression experiment from Subscale. Fit-1 selects the resize factor for a grayscale numeric document under a hard file-size cap. A conventional JPEG encoder searches for a quality setting and checks the output bytes. OCR is only used to produce training labels and measure results.
+Fit is a CPU-only JPEG controller from Subscale. It predicts which resolution and chroma settings to use, then checks the encoded bytes against a hard limit. The output is an ordinary JPEG. The two trained weight files total **83,044 bytes**. NumPy, Pillow and runtime buffers are separate.
 
-## Fit-1 Inspect
+## Try it
 
-On 2,400 new synthetic images, Inspect recovered **30,552 of 36,000 six-digit strings**. The best of six deterministic rules recovered 30,360. The difference was +0.53 percentage points with a paired 95% bootstrap interval of +0.24 to +0.83. Inspect won on 290 images, tied on 1,888 and lost on 222. Every selected JPEG met its byte limit.
-
-Inspect is a 37,046-byte ensemble with 7,851 parameters. It evaluates five compressed candidates using pixel statistics, connected components and estimated changes to character shapes. It includes features specific to this numeric layout. The test on reserved typefaces alone showed a smaller +0.37 point gain with an interval crossing zero. The benchmark measures machine readability on one synthetic layout. General-purpose image quality remains untested.
-
-| Final test method | Recovery | Median CPU time |
-| --- | ---: | ---: |
-| Pilot rule | 84.16% | 2.59 ms |
-| Strongest rule | 84.33% | 8.33 ms |
-| Fit-1 fast | 84.38% | 3.17 ms |
-| Fit-1 Inspect | 84.87% | 27.96 ms |
-
-Inspect costs 3.36 times as much CPU wall time as the strongest rule in this implementation. Use it when a small increase in digit recovery warrants that cost. For speed, the fast model or pilot rule is preferable.
-
-Use the inspection model with NumPy, Pillow and SciPy.
-
-```python
-from PIL import Image
-from core import load
-from inspect_fit import compress_inspected
-
-model = load("inspect.npz")
-data = compress_inspected(Image.open("example.png"), 3500, model)
-assert len(data) <= 3500
-```
-
-[Detailed results](inspection.txt) · [Paired decisions](inspection.csv) · [Timings](compare.txt) · [Training and evaluation](METHODS.md)
-
-## Fit-1 fast model
-
-The exported model is 21,686 bytes including normalization, with 4,119 learned parameters. The runtime uses Pillow and NumPy. Model size excludes dependencies and working memory.
-
-| Method | First test, 1,200 images | Replication, 3,600 new images | Median CPU time |
-| --- | ---: | ---: | ---: |
-| Fixed resolution | 81.61% | 82.69% | 1.58 ms |
-| Pilot rule | 82.53% | 83.68% | 2.32 ms |
-| Best validation rule | 83.24% | 84.31% | 7.71 ms |
-| Fit-1 fast | 83.65% | 84.17% | 2.89 ms |
-
-Each percentage measures exact recovery of six-digit strings by Tesseract. The fast model matched the strongest rule closely and used about 37% of its median processing time. The initial lead did not replicate. On the larger test the paired difference was −0.14 percentage points (95% bootstrap interval −0.41 to +0.12). Against the cheaper pilot rule the model gained 0.49 points at an extra 0.56 ms. The exported encoder met all 4,800 byte limits.
-
-[Validation](selection.txt) · [Initial test](results.txt) · [Replication](replication.txt) · [CPU timing](speed.txt) · [Size audit](audit.txt)
-
-## Run
-
-Use Python 3.12 and install NumPy and Pillow for inference. The input should be an 8-bit grayscale image. The CLI creates a new output file and will refuse to overwrite an existing one.
+From the repository root with Python 3.12, install NumPy and Pillow. Use a new output filename.
 
 ```sh
 python -m pip install numpy Pillow
-python core.py example.png 3500 output.jpg
+PYTHONPATH=src python -m fit input.jpg output.jpg --bytes 150000
 ```
 
-Use the model in memory to avoid repeated startup costs.
+In PowerShell, set `$env:PYTHONPATH = "src"` before running `python -m fit input.jpg output.jpg --bytes 150000`.
 
-```python
-from PIL import Image
-from core import compress, load
+The default guided mode uses both networks. `--mode fast` can stop early when close to the target. `--mode binary` uses only the 51,658-byte configuration model. All modes can resize and strip metadata. Flatten transparent images first. Keep originals. PDFs must be rendered to page images before using Fit.
 
-model = load("fit1.npz")
-data = compress(Image.open("example.png"), 3500, model)
-assert len(data) <= 3500
-```
+## CPU benchmark
 
-This research encoder can resize the image and discard metadata. It was trained on 512 × 224 numeric grids. It has no guarantee of readability or accuracy outside the experiment. Keep your originals.
+We trained on 75 real source images and pages plus crops. The 47 held-out inputs comprised 24 Kodak photos, 13 software screenshots or previews and 10 document images. Each ran at four byte budgets. All 188 guided outputs met the requested limits.
 
-## Reproduce on Linux
+| Guided search policy | RGB block SSIM ↑ | PSNR (dB) ↑ | Median ms ↓ | p95 ms ↓ |
+| --- | ---: | ---: | ---: | ---: |
+| Native resolution first | 0.90026 | 32.309 | **4.62** | **11.47** |
+| Rate lookup | 0.90865 | 32.883 | 7.05 | 15.50 |
+| Pilot lookup | 0.90926 | **32.991** | 8.29 | 17.18 |
+| Fit | **0.91025** | 32.932 | 8.18 | 17.58 |
 
-Install Python dependencies and DejaVu, Liberation (original) and Open Sans fonts. Check the font paths in generate.py. The reference environment used Python 3.12.16 and Tesseract 5.5.0 with English trained data. Font, JPEG and OCR versions can change the results.
+Fit led the best deterministic SSIM policy by about 0.001 on this sample. The 95% source bootstrap interval for the difference was +0.00016 to +0.00197. The difference is small. The pilot had slightly better PSNR and lower p95 latency than Fit. Native-first was fastest. The offline ten-candidate SSIM oracle reached 0.91153.
 
-```sh
-python -m pip install -r requirements.txt
-python -m unittest test_fit
-sh reproduce.sh
-```
+| Held-out group | Fit SSIM | Pilot SSIM | Fit median ms | Pilot median ms |
+| --- | ---: | ---: | ---: | ---: |
+| Photos | 0.86855 | 0.86646 | 7.73 | 7.36 |
+| Screenshots | 0.94529 | 0.94558 | 8.32 | 10.03 |
+| Documents | 0.96476 | 0.96477 | 9.51 | 11.44 |
 
-The default script regenerates image features, retrains and evaluates using the saved OCR labels. To also regenerate labels install libtesseract.so.5 with English data and use `REGENERATE=1 sh reproduce.sh`. Retraining replaces the weights and result CSV. Use a clean checkout. See [the protocol](METHODS.md) for the splits, scoring, confidence intervals, timing and limitations.
+In a repeat with six timed encodes per method in alternating order, Fit took 7.976 ms versus 8.000 ms for the pilot and was faster in 119 of 188 cases. Treat this as close to a timing tie on this machine.
+
+Only photos showed a clear SSIM improvement. No category demonstrated a clear win on both metrics. This is a small test of machine similarity and in-memory compression. Human preference and document OCR were not evaluated here.
+
+## Repository
+
+- [Inference and CLI](src/fit) with [models](models)
+- [Pinned public inputs and training labels](data) with source hashes, excluding original third-party images
+- [Benchmark protocol and reproduction](docs/benchmark.md) with [training and measurement scripts](scripts)
+- [Summary](results/summary.txt) and [per-case metrics](results/guided.csv)
+- [Tests](tests) and [earlier numeric OCR experiments](experiments/digits)
+
+Run `PYTHONPATH=src python -m unittest discover -s tests` for local tests. Run `sh scripts/reproduce.sh` for a full training and benchmark pass with the cached compression labels. See the protocol for dependencies. License for project code is MIT.
