@@ -1,0 +1,17 @@
+fixed (2,) 0.8118333333333333
+pilot (np.float64(0.1), np.float64(0.2499999999999999), 5) 0.8183333333333334
+threshold (26, np.float64(-0.75)) 0.8200000000000001
+previous (9, 3.0, 40) 0.8234999999999999
+tradeoff (10, np.float64(3.25), 60) 0.8243333333333334
+contrast (13, np.float64(2.75), 45) 0.8218333333333334
+(24, 12) relative 0.83
+(24, 12) root 0.8286666666666667
+(24, 12) absolute 0.8238333333333333
+(48, 24) relative 0.8283333333333334
+(48, 24) root 0.825
+(48, 24) absolute 0.8258333333333333
+(64, 32) relative 0.8285
+(64, 32) root 0.8268333333333333
+(64, 32) absolute 0.8255
+Selected tradeoff [(24, 12), 'relative'] 21686
+Some fits reached the fixed 250-epoch cap before satisfying the convergence tolerance.

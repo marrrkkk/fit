@@ -1,0 +1,34 @@
+bytes 21686 weights 4119
+validation choices tradeoff [[24, 12], 'relative']
+all 1200 images
+fixed=14689 (81.606%) pilot=14856 (82.533%) threshold=14798 (82.211%) previous=14958 (83.100%) tradeoff=14984 (83.244%) contrast=14956 (83.089%) fit1=15057 (83.650%) oracle=15654 (86.967%) source=16241 (90.228%)
+Fit-1 minus fixed pp 2.044 [1.500, 2.578] W/T/L 292 754 154
+Fit-1 minus pilot pp 1.117 [0.656, 1.594] W/T/L 191 882 127
+Fit-1 minus threshold pp 1.439 [0.944, 1.939] W/T/L 223 845 132
+Fit-1 minus previous pp 0.550 [0.111, 1.000] W/T/L 150 927 123
+Fit-1 minus tradeoff pp 0.406 [-0.022, 0.844] W/T/L 149 929 122
+Fit-1 minus contrast pp 0.561 [0.122, 1.006] W/T/L 148 938 114
+seen fonts 600 images
+fixed=7311 (81.233%) pilot=7409 (82.322%) threshold=7333 (81.478%) previous=7449 (82.767%) tradeoff=7464 (82.933%) contrast=7473 (83.033%) fit1=7538 (83.756%) oracle=7824 (86.933%) source=8041 (89.344%)
+Fit-1 minus tradeoff pp 0.822 [0.211, 1.433] W/T/L 80 467 53
+new fonts 600 images
+fixed=7378 (81.978%) pilot=7447 (82.744%) threshold=7465 (82.944%) previous=7509 (83.433%) tradeoff=7520 (83.556%) contrast=7483 (83.144%) fit1=7519 (83.544%) oracle=7830 (87.000%) source=8200 (91.111%)
+Fit-1 minus tradeoff pp -0.011 [-0.644, 0.611] W/T/L 69 462 69
+plain 600 images
+fixed=7835 (87.056%) pilot=7907 (87.856%) threshold=7852 (87.244%) previous=7941 (88.233%) tradeoff=7967 (88.522%) contrast=7934 (88.156%) fit1=8038 (89.311%) oracle=8247 (91.633%) source=8699 (96.656%)
+Fit-1 minus tradeoff pp 0.789 [0.244, 1.344] W/T/L 69 490 41
+shaded 600 images
+fixed=6854 (76.156%) pilot=6949 (77.211%) threshold=6946 (77.178%) previous=7017 (77.967%) tradeoff=7017 (77.967%) contrast=7022 (78.022%) fit1=7019 (77.989%) oracle=7407 (82.300%) source=7542 (83.800%)
+Fit-1 minus tradeoff pp 0.022 [-0.645, 0.700] W/T/L 80 439 81
+2500 312 images
+fixed=2946 (62.949%) pilot=3038 (64.915%) threshold=3035 (64.850%) previous=3133 (66.944%) tradeoff=3159 (67.500%) contrast=3130 (66.880%) fit1=3164 (67.607%) oracle=3433 (73.355%) source=4300 (91.880%)
+Fit-1 minus tradeoff pp 0.107 [-1.068, 1.303] W/T/L 43 222 47
+3500 318 images
+fixed=4166 (87.338%) pilot=4207 (88.197%) threshold=4179 (87.610%) previous=4224 (88.553%) tradeoff=4228 (88.637%) contrast=4242 (88.931%) fit1=4257 (89.245%) oracle=4400 (92.243%) source=4471 (93.732%)
+Fit-1 minus tradeoff pp 0.608 [-0.168, 1.342] W/T/L 47 237 34
+5000 286 images
+fixed=3627 (84.545%) pilot=3660 (85.315%) threshold=3673 (85.618%) previous=3662 (85.361%) tradeoff=3674 (85.641%) contrast=3653 (85.152%) fit1=3683 (85.851%) oracle=3801 (88.601%) source=3633 (84.685%)
+Fit-1 minus tradeoff pp 0.210 [-0.583, 0.979] W/T/L 34 226 26
+7000 284 images
+fixed=3950 (92.723%) pilot=3951 (92.746%) threshold=3911 (91.808%) previous=3939 (92.465%) tradeoff=3923 (92.089%) contrast=3931 (92.277%) fit1=3953 (92.793%) oracle=4020 (94.366%) source=3837 (90.070%)
+Fit-1 minus tradeoff pp 0.704 [0.117, 1.315] W/T/L 25 244 15

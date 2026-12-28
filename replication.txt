@@ -1,0 +1,24 @@
+all
+fixed hits 44651 recovery 82.6870% Fit-1 lead pp 1.4870 [1.1574, 1.8167] W/T/L 796 2246 558
+pilot hits 45189 recovery 83.6833% Fit-1 lead pp 0.4907 [0.2092, 0.7796] W/T/L 523 2590 487
+threshold hits 45074 recovery 83.4704% Fit-1 lead pp 0.7037 [0.4074, 0.9981] W/T/L 616 2508 476
+previous hits 45492 recovery 84.2444% Fit-1 lead pp -0.0704 [-0.3315, 0.1833] W/T/L 399 2754 447
+tradeoff hits 45530 recovery 84.3148% Fit-1 lead pp -0.1407 [-0.4111, 0.1222] W/T/L 408 2718 474
+contrast hits 45357 recovery 83.9944% Fit-1 lead pp 0.1796 [-0.0944, 0.4426] W/T/L 434 2732 434
+fit1 hits 45454 recovery 84.1741% 
+seen
+fixed hits 22176 recovery 82.1333% Fit-1 lead pp 1.5630 [1.0889, 2.0333] W/T/L 396 1129 275
+pilot hits 22445 recovery 83.1296% Fit-1 lead pp 0.5667 [0.1852, 0.9556] W/T/L 255 1316 229
+threshold hits 22405 recovery 82.9815% Fit-1 lead pp 0.7148 [0.2926, 1.1333] W/T/L 311 1256 233
+previous hits 22590 recovery 83.6667% Fit-1 lead pp 0.0296 [-0.3593, 0.4148] W/T/L 207 1381 212
+tradeoff hits 22613 recovery 83.7519% Fit-1 lead pp -0.0556 [-0.4556, 0.3370] W/T/L 209 1357 234
+contrast hits 22556 recovery 83.5407% Fit-1 lead pp 0.1556 [-0.2481, 0.5630] W/T/L 217 1370 213
+fit1 hits 22598 recovery 83.6963% 
+unseen
+fixed hits 22475 recovery 83.2407% Fit-1 lead pp 1.4111 [0.9407, 1.8704] W/T/L 400 1117 283
+pilot hits 22744 recovery 84.2370% Fit-1 lead pp 0.4148 [0.0000, 0.8519] W/T/L 268 1274 258
+threshold hits 22669 recovery 83.9593% Fit-1 lead pp 0.6926 [0.2815, 1.1074] W/T/L 305 1252 243
+previous hits 22902 recovery 84.8222% Fit-1 lead pp -0.1704 [-0.5111, 0.1630] W/T/L 192 1373 235
+tradeoff hits 22917 recovery 84.8778% Fit-1 lead pp -0.2259 [-0.5815, 0.1333] W/T/L 199 1361 240
+contrast hits 22801 recovery 84.4481% Fit-1 lead pp 0.2037 [-0.1333, 0.5481] W/T/L 217 1362 221
+fit1 hits 22856 recovery 84.6519% 
