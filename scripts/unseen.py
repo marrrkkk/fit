@@ -1,6 +1,6 @@
 """Fresh source groups. Run from the repository root with PYTHONPATH=src."""
 from pathlib import Path
-import csv, json, time
+import csv, json, time, sys
 from fit.model import adaptive, smart, features, _select
 import numpy as np
 from PIL import Image
@@ -12,9 +12,13 @@ from fit.codec import scaled, CONFIGS
 
 def main():
 
-    src=json.loads(Path('data/unseen.json').read_text())
+    followup = '--followup' in sys.argv
+    label = 'followup' if followup else 'unseen'
+    src=json.loads(Path(f'data/{label}.json').read_text())
     prev=[row for name in ('sources','holdout','extra')
           for row in json.loads(Path(f'data/{name}.json').read_text())]
+    if followup:
+        prev += json.loads(Path('data/unseen.json').read_text())
     assert not {s['repo'].lower() for s in src} & {s['repo'].lower() for s in prev}
     with np.load('.cache/training.npz') as d:
         x,z=d['x'],d['z']
@@ -38,13 +42,15 @@ def main():
     model=load('archive/v04/fit.npz')
     qmodel=load('archive/v04/quality.npz')
     def run(name, im, cap):
+        if name=='swift':
+            return smart(im,cap,*new,swift=True)
         if name=='smart':
             return smart(im,cap,*new)
-        if name=='lookup':
+        if name in ('lookup','lookup-swift'):
             v=features(im,cap,sparse=True)
             flat=v[15]>=.5
             scores,guesses=cells[flat,np.searchsorted(cells[flat],v[2])]
-            return _select(im,cap,1,v,scores.copy(),guesses) or run('native',im,cap)
+            return _select(im,cap,1,v,scores.copy(),guesses,name=='lookup-swift') or run('native',im,cap)
         if name=='adaptive':
             return adaptive(im,cap,model,qmodel)
         r=rate_index(im,cap)
@@ -60,7 +66,9 @@ def main():
         raise ValueError('Infeasible cap')
     rng=np.random.default_rng(321)
     methods=['smart','adaptive','pilot','rate','native','lookup']
-    with open('results/unseen.csv','w',newline='') as f:
+    if followup:
+        methods += ['swift','lookup-swift']
+    with open(f'results/{label}.csv','w',newline='') as f:
         out=csv.writer(f,lineterminator='\n')
         out.writerow(['key','group','kind','bpp','cap','method','bytes','ssim','psnr','ms'])
         for row in src:

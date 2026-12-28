@@ -163,10 +163,13 @@ def _screen_error(im, jpeg):
     return np.mean(diff * diff)
 
 
-def _quick(im, cap, sub, guess, optimize, minimum):
+def _quick(im, cap, sub, guess, optimize, minimum, swift=False):
     """Use a conservative first estimate and a measured local slope."""
     from io import BytesIO
     import math
+    if swift and 15 <= guess < 94:
+        guess -= 1 if guess > 80 else 2
+    first, later = (.90,.87) if swift else (.94,.90)
     q = min(95, max(minimum, round(float(guess))))
     lo, hi = minimum-1, 96
     best = None
@@ -182,7 +185,7 @@ def _quick(im, cap, sub, guess, optimize, minimum):
         n = len(buf)
         if n <= cap:
             lo, low_bytes, best = q, n, buf
-            if n >= cap*.94 or q == 95 or (attempt >= 1 and n >= cap*.90):
+            if n >= cap*first or q == 95 or (attempt >= 1 and n >= cap*later):
                 break
         else:
             hi, high_bytes = q, n
@@ -205,7 +208,7 @@ def _quick(im, cap, sub, guess, optimize, minimum):
     return best
 
 
-def smart(im, cap, model, quality_model, *, minimum=1):
+def smart(im, cap, model, quality_model, *, minimum=1, swift=False):
     """Use optimized native JPEG on flat images when the budget is tight."""
     if im.mode != 'RGB' or min(im.size) < 32 or cap <= 0:
         raise ValueError('Use RGB input at least 32x32 and a positive cap')
@@ -214,11 +217,11 @@ def smart(im, cap, model, quality_model, *, minimum=1):
     guesses = predict(x,quality_model)*95
     if len(scores) != 12 or len(guesses) != 12:
         raise ValueError('Smart mode requires Fit 0.5 weights')
-    return _select(im, cap, minimum, x, scores, guesses) or adaptive(
+    return _select(im, cap, minimum, x, scores, guesses, swift) or adaptive(
         im,cap,model,quality_model,minimum=minimum)
 
 
-def _select(im, cap, minimum, x, scores, guesses):
+def _select(im, cap, minimum, x, scores, guesses, swift=False):
     if x[15] < .5 or cap*8 >= .8*im.width*im.height:
         scores[10:] = -np.inf
     else:
@@ -229,7 +232,7 @@ def _select(im, cap, minimum, x, scores, guesses):
         scale, sub = CONFIGS[j%10]
         target = im if scale == 1 else im.resize(
             tuple(max(1,round(v*scale)) for v in im.size),Image.Resampling.BICUBIC)
-        buf = _quick(target,cap,sub,guesses[j],j>=10,minimum)
+        buf = _quick(target,cap,sub,guesses[j],j>=10,minimum,swift)
         if buf:
             return buf
     return None
