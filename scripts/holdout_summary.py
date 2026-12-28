@@ -1,16 +1,18 @@
 """Group bootstrap over independent sources, retaining all byte caps."""
 import sys
+fresh = "--unseen" in sys.argv
 compare = "--adaptive" in sys.argv
-primary = "adaptive" if compare else "balanced"
+primary = "smart" if fresh else "adaptive" if compare else "balanced"
 import csv
 import json
 from pathlib import Path
 import numpy as np
 
-rows = list(csv.DictReader(Path('results/adaptive.csv' if compare else 'results/holdout.csv').open()))
+rows = list(csv.DictReader(Path('results/unseen.csv' if fresh else 'results/adaptive.csv' if compare else 'results/holdout.csv').open()))
 methods = ['balanced', 'guided', 'native', 'pilot', 'rate']
 if compare: methods[1]=primary
-manifest = json.loads(Path('data/holdout.json').read_text())
+if fresh: methods = ['smart','adaptive','pilot','rate','native','lookup']
+manifest = json.loads(Path('data/unseen.json' if fresh else 'data/holdout.json').read_text())
 expected = {(r['id']+'-'+str(page), rate, method)
             for r in manifest for page in r['pages']
             for rate in (.25,.5,1.,2.) for method in methods}

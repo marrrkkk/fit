@@ -18,8 +18,8 @@ def main():
     params=json.loads(Path('models/baselines.json').read_text())
     y=np.array([json.loads(s)[-1] for s in Path('data/train.jsonl').read_text().splitlines()])
     table=[np.median(y[j::4,:,0],0) for j in range(4)]
-    model=load('models/fit.npz')
-    qmodel=load('models/quality.npz')
+    model=load('archive/v04/fit.npz')
+    qmodel=load('archive/v04/quality.npz')
     def run(name, im, cap):
         if name=='adaptive':
             return adaptive(im,cap,model,qmodel)
