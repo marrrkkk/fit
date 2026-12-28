@@ -1,0 +1,27 @@
+all
+fixed hits 29746 recovery 82.6278% Inspection lead pp 2.2389 [1.8389, 2.6417] W/T/L 562 1552 286
+pilot hits 30297 recovery 84.1583% Inspection lead pp 0.7083 [0.3694, 1.0500] W/T/L 378 1743 279
+threshold hits 30086 recovery 83.5722% Inspection lead pp 1.2944 [0.9306, 1.6722] W/T/L 446 1682 272
+previous hits 30342 recovery 84.2833% Inspection lead pp 0.5833 [0.2778, 0.9000] W/T/L 330 1809 261
+tradeoff hits 30360 recovery 84.3333% Inspection lead pp 0.5333 [0.2389, 0.8278] W/T/L 290 1888 222
+contrast hits 30338 recovery 84.2722% Inspection lead pp 0.5944 [0.2750, 0.9167] W/T/L 305 1833 262
+fit1 hits 30376 recovery 84.3778% Inspection lead pp 0.4889 [0.1972, 0.7861] W/T/L 294 1887 219
+inspect hits 30552 recovery 84.8667% 
+seen
+fixed hits 14631 recovery 81.2833% Inspection lead pp 2.4000 [1.8444, 2.9833] W/T/L 284 781 135
+pilot hits 14884 recovery 82.6889% Inspection lead pp 0.9944 [0.5000, 1.4889] W/T/L 193 874 133
+threshold hits 14792 recovery 82.1778% Inspection lead pp 1.5056 [0.9667, 2.0611] W/T/L 229 825 146
+previous hits 14914 recovery 82.8556% Inspection lead pp 0.8278 [0.3556, 1.2944] W/T/L 189 879 132
+tradeoff hits 14937 recovery 82.9833% Inspection lead pp 0.7000 [0.2778, 1.1222] W/T/L 154 939 107
+contrast hits 14954 recovery 83.0778% Inspection lead pp 0.6056 [0.1500, 1.0833] W/T/L 169 893 138
+fit1 hits 15010 recovery 83.3889% Inspection lead pp 0.2944 [-0.1222, 0.7057] W/T/L 138 957 105
+inspect hits 15063 recovery 83.6833% 
+unseen
+fixed hits 15115 recovery 83.9722% Inspection lead pp 2.0778 [1.4944, 2.6722] W/T/L 278 771 151
+pilot hits 15413 recovery 85.6278% Inspection lead pp 0.4222 [-0.0389, 0.8778] W/T/L 185 869 146
+threshold hits 15294 recovery 84.9667% Inspection lead pp 1.0833 [0.5833, 1.5667] W/T/L 217 857 126
+previous hits 15428 recovery 85.7111% Inspection lead pp 0.3389 [-0.0667, 0.7444] W/T/L 141 930 129
+tradeoff hits 15423 recovery 85.6833% Inspection lead pp 0.3667 [-0.0278, 0.7722] W/T/L 136 949 115
+contrast hits 15384 recovery 85.4667% Inspection lead pp 0.5833 [0.1611, 1.0222] W/T/L 136 940 124
+fit1 hits 15366 recovery 85.3667% Inspection lead pp 0.6833 [0.2389, 1.1333] W/T/L 156 930 114
+inspect hits 15489 recovery 86.0500% 

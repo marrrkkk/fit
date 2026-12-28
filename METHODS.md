@@ -23,3 +23,25 @@ Each JSONL row stores ID, cap, generation metadata (font index, size, noise, bac
 ## Independent confirmation
 
 The initial 1,200-image test showed a 0.406 percentage point lead over the validation winner, but the paired interval included zero. We initiated one additional 3,600-image comparison after seeing that result. All models, rule constants, the primary comparison and byte caps stayed fixed. IDs 50000–51799 draw from the same eight training faces, while IDs 51800–53599 use the same four reserved faces as the initial test. The images are new, but this is a replication within the same synthetic generator. Only selected JPEGs are OCR-scored in this run. The replication is reported separately. Run `python replicate.py` then `python summarize.py` with Tesseract installed, or run the summary alone with the included replication CSV. This follow-up is independent of training and the first test. No other follow-up tests were used to pick a favorable result.
+
+## Inspect variant
+
+We developed this model after seeing the fast model's confirmation result. It reuses the 2,000 training and 400 validation images and evaluates a separate 2,400 images starting at ID 60000. The first 1,200 use familiar faces and the rest use reserved faces. The six rule configurations remain unchanged. All images have the same 90-digit layout. Two features use the expected number of digit components and an approximate count of enclosed spaces, so transfer to different layouts is especially uncertain.
+
+Inspect obtains all five scale candidates, decodes each feasible JPEG and extracts two-tone mask statistics, connected components, changes to the source foreground, edge counts and pixel differences. It predicts scores one candidate at a time with shared weights. Selection compares two hidden layer configurations and three targets on validation. The selected model averages three 95 → 24 → 12 → 1 networks with common input normalization. The absolute target is OCR recovery divided by 15. At least one fit reached the 110-epoch cap. Scores can vary across dependency versions.
+
+The primary comparison is still the tradeoff rule. The new test and 10,000 paired image bootstrap resamples are independent of the earlier trials. The intervals are conditional on this training run and synthetic task. The timing comparison uses 150 random images from this last test with one warmup and three timed repetitions per method in shuffled order. Each timed output is checked against the file size in the test CSV.
+
+### Reproduction
+
+After preparing the fast experiment, run these commands from the repository root. The first three use the cached training labels. The fresh trial requires Tesseract and the same fonts.
+
+```sh
+python inspect_fit.py
+python train_inspect.py
+python trial.py
+python inspect_results.py
+python compare.py
+```
+
+For an audit using the published artifacts, skip directly to the final two commands. The summary requires no OCR data installation. The timing check uses fonts but no OCR.
