@@ -17,8 +17,8 @@ def encode(im, q, sub):
     return buf.getvalue()
 
 
-def search(im, limit, sub):
-    lo,hi=1,95
+def search(im, limit, sub, *, minimum=1):
+    lo,hi=minimum,95
     best=(0,None)
     while lo<=hi:
         q=(lo+hi)//2

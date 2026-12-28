@@ -27,3 +27,23 @@ Timings start with a decoded RGB image in memory and end with JPEG bytes. They i
 Use Python 3.12, a C++ compiler and the pinned requirements from the project root. Run `sh scripts/reproduce.sh` to fetch verified inputs, rebuild weights from measured labels and rerun comparisons. Set `REGENERATE=1` to also regenerate all labels. Use a clean copy because this writes weights and results. To use a local cache set `FIT_INPUTS` to a directory with the original files named by manifest ID without extensions. Different JPEG, rasterizer and font versions may change the scores. To summarize the published CSV files without downloading images, run `python scripts/summary.py`.
 
 After observing a close timing difference between Fit and the pilot, we repeated these two policies in shuffled case order, with one warm-up and six timed repetitions alternating which method went first. The script checks output lengths against the guided comparison. This estimates measurement repeatability on the same machine, not generalization across hardware.
+
+## Additional holdout
+
+The [manifest](../data/holdout.json) records 37 additional inputs, grouped into 26 units for 5,000 paired bootstrap resamples. These include 17 photos, 11 software screenshots or previews, and nine document images or rendered pages. Related screenshots share a group, pages share a document, and the two dog photos are grouped. Sources were checked for exact blob overlap against the original manifest. Content variants could remain. Most document pages come from a single manual.
+
+The unchanged networks were used with four strips as before. Balanced computes pixel statistics on every fourth row of each strip. It keeps the four JPEG probes and can exit when a feasible output reaches 99% of the budget. Pilot, rate and native-first use the same 99% stopping policy. Guided uses its original bracket search. Each method runs once for warmup and three times in random order per case. We checked size and byte equality across repetitions. Times exclude file I/O, input decoding and model loading. Use the same machine for timing comparisons.
+
+The mean SSIM difference against pilot on photos was +0.01354, on screenshots −0.01148 and on documents +0.00085. One terminal screenshot (screen_newB0_1, 0.5 bpp) fell to 0.460 SSIM at JPEG quality 5. After inspecting results we added an optional minimum JPEG quality. Setting it to 10 on this one case gave 0.788 SSIM, but PSNR declined from 19.66 to 19.43 dB. This diagnostic was excluded from the table. The floor defaults to 1. All results predate the optional floor, with the same default behavior.
+
+Use the project requirements and build the metric as in scripts/reproduce.sh. Then run from the root with network access or FIT_INPUTS configured for the additional manifest.
+
+```sh
+export PYTHONPATH=src OPENBLAS_NUM_THREADS=1
+mkdir -p .cache
+g++ -O3 -fPIC -shared scripts/metric.cpp -o .cache/metric.so
+python scripts/holdout.py
+python scripts/holdout_summary.py > results/holdout.txt
+```
+
+The summary can also run against the committed CSV with just NumPy. The profile in results/profile.txt used the original inputs. To repeat it after preparing the original images run `PYTHONPATH=src python scripts/profile_fit.py`.

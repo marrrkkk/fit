@@ -2,20 +2,43 @@
 
 Fit is a CPU-only JPEG controller from Subscale. It predicts which resolution and chroma settings to use, then checks the encoded bytes against a hard limit. The output is an ordinary JPEG. The two trained weight files total **83,044 bytes**. NumPy, Pillow and runtime buffers are separate.
 
-## Try it
+## Install and compress
 
-From the repository root with Python 3.12, install NumPy and Pillow. Use a new output filename.
+Use Python 3.10+ (tested on 3.12). From a clone run `python -m pip install .` or install directly from GitHub.
 
 ```sh
-python -m pip install numpy Pillow
-PYTHONPATH=src python -m fit input.jpg output.jpg --bytes 150000
+python -m pip install "git+https://github.com/marrrkkk/fit.git"
+fit photo.jpg --max 500KB --mode balanced
+fit screenshot.png small.jpg --max 1MiB --min-quality 10
 ```
 
-In PowerShell, set `$env:PYTHONPATH = "src"` before running `python -m fit input.jpg output.jpg --bytes 150000`.
+The first command after installation writes `photo-fit.jpg`. Fit refuses overwrites. KB and MB are decimal. KiB and MiB are binary. Exact limits such as `--bytes 150000` still work. For a transparent image, explicitly pass `--background white` or `--background black`. Fit can resize, strip metadata and change colors. Keep originals. Render PDF pages before encoding.
 
-The default guided mode uses both networks. `--mode fast` can stop early when close to the target. `--mode binary` uses only the 51,658-byte configuration model. All modes can resize and strip metadata. Flatten transparent images first. Keep originals. PDFs must be rendered to page images before using Fit.
+The wheel includes both models. Guided remains the default. Balanced samples fewer rows for pixel statistics and can accept a feasible JPEG within 1% of the cap early. Fast allows 3.5% early stopping. Binary uses only the 51,658-byte scale model. A quality floor between 1 and 95 rejects encodes below the requested JPEG setting, potentially shrinking dimensions further or returning an error. It cannot guarantee readability.
 
-## CPU benchmark
+```python
+from fit import Encoder
+from PIL import Image, ImageOps
+
+encoder = Encoder("balanced", min_quality=10)
+with Image.open("photo.jpg") as source:
+    jpeg = encoder.encode(ImageOps.exif_transpose(source).convert("RGB"), 500_000)
+assert len(jpeg) <= 500_000
+```
+
+## New comparison on 37 additional images
+
+| Policy | RGB block SSIM ↑ | PSNR dB ↑ | Median ms ↓ | p95 ms ↓ |
+| --- | ---: | ---: | ---: | ---: |
+| Native first | 0.90623 | 34.02 | 7.06 | 20.86 |
+| Rate | 0.91591 | 34.86 | 10.51 | 24.47 |
+| Pilot | 0.91968 | 35.06 | 13.38 | 26.74 |
+| Balanced | 0.92269 | 35.36 | 10.48 | 23.46 |
+| Guided | 0.92287 | 35.28 | 11.40 | 29.33 |
+
+Balanced saved 22% median time against pilot, the highest-SSIM deterministic rule tested here. Its mean SSIM gain of 0.0030 was uncertain (95% grouped bootstrap −0.0063 to +0.0149). Photos improved on both metrics against pilot. Screenshots lost quality, and native-first was fastest. All 148 balanced cases fit. See [measurements](results/holdout.txt) and [protocol](docs/benchmark.md#additional-holdout). This run used different sources and hardware conditions from the earlier test below.
+
+## Earlier CPU benchmark
 
 We trained on 75 real source images and pages plus crops. The 47 held-out inputs comprised 24 Kodak photos, 13 software screenshots or previews and 10 document images. Each ran at four byte budgets. All 188 guided outputs met the requested limits.
 

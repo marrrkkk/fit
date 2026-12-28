@@ -4,6 +4,12 @@
 
 **Current decision.** Keep guided mode as the research baseline. The goal of clearly beating deterministic compression on both quality and speed is still open. The quality advantage is small and comes from photos. Repeat median latency was essentially tied. Do not advertise a universal win.
 
+## Update for 0.3.0
+
+Install with `python -m pip install .` and run `fit image.jpg --max 500KB --mode balanced`. The installed wheel bundles the same 83,044 bytes of weights. The original measurements below refer to the reference implementation. See [additional holdout](docs/benchmark.md#additional-holdout) for the new comparison and [the README](README.md) for usage. Six tests now run. The new loader defaults to installed weights or the source checkout, with an optional explicit override.
+
+Balanced was faster than pilot and scored higher overall on the 37 additional inputs. The SSIM interval crosses zero. Treat both datasets as regression sets now. Next investigate color subsampling and very low JPEG quality in terminal screenshots. Keep the diagnostic quality floor opt-in until evaluated on new applications. Compare any floor against deterministic controls with the same floor. Retain the reference results and disclose changes to the sampling or search policy.
+
 ## 1. First ten minutes
 
 Run from the repository root. Skip cloning if your coding environment already checked out the project. Commands assume a POSIX shell and Python 3.12.
