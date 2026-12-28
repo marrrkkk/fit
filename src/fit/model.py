@@ -117,3 +117,47 @@ def balanced(im, cap, model, quality_model, *, minimum=1):
         if data and len(data) <= cap:
             return data
     raise ValueError('No feasible JPEG found')
+
+
+def adaptive(im, cap, model, quality_model, *, minimum=1):
+    """Favor readable full-color edges on flat graphics. Respect the explicit floor."""
+    if im.mode != "RGB" or min(im.size) < 32 or cap <= 0:
+        raise ValueError("Use an RGB input at least 32x32 and a positive cap")
+    x = features(im, cap, sparse=True)
+    guess = predict(x, quality_model) * 95
+    order = list(np.argsort(-predict(x, model)))
+    # A full-size, near-minimum-quality encode can destroy colored glyphs.
+    # Only raise the floor at native scale. Smaller options retain the user floor.
+    flat = x[15] >= .58
+    for j in order:
+        scale, sub = CONFIGS[j]
+        floor = max(7, minimum) if flat and scale == 1 else minimum
+        data = guided_search(scaled(im, scale), cap, sub, guess[j],
+                             balanced=True, minimum=floor)
+        if not data:
+            continue
+        if flat and j == 0 and 0.90 < x[25] < 1 and guess[1] >= 20:
+            # Sparse colored details on largely gray screens may be lost in 4:2:0.
+            other = guided_search(im, cap, 0, guess[1], balanced=True, minimum=floor)
+            if other and _screen_error(im, other) < _screen_error(im, data):
+                return other
+        return data
+    if flat and minimum < 7:
+        for sub in (2, 0):
+            _, data = search(im, cap, sub, minimum=minimum)
+            if data:
+                return data
+    scale = .25
+    while min(im.size) * scale >= 32:
+        _, data = search(scaled(im, scale), cap, 2, minimum=minimum)
+        if data:
+            return data
+        scale *= .7
+    raise ValueError("No JPEG fits. Increase the byte limit or lower the quality floor.")
+
+
+def _screen_error(im, jpeg):
+    from io import BytesIO
+    with Image.open(BytesIO(jpeg)) as decoded:
+        diff = np.asarray(im)[::4, ::4].astype("f") - np.asarray(decoded)[::4, ::4]
+    return np.mean(diff * diff)

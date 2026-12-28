@@ -4,6 +4,12 @@
 
 **Current decision.** Keep guided mode as the research baseline. The goal of clearly beating deterministic compression on both quality and speed is still open. The quality advantage is small and comes from photos. Repeat median latency was essentially tied. Do not advertise a universal win.
 
+## Update for 0.4.0
+
+Run `fit-ui` for local preview or `fit images/ out/ --max 500KB` for a folder. Both default to adaptive. The weights are unchanged. Eight tests cover the package including batch output and the local HTTP endpoint.
+
+The [first attempt](results/adaptive-first.txt) hurt other screens. The revised policy limits the automatic quality floor to native resolution and compares sampled RGB errors on selected sparse-color graphics. At 0.5 bpp on screen_newB0_1-0, SSIM rose from 0.4601 to 0.7881 versus balanced. See [regression results](results/adaptive.txt). Next use unseen applications, test the same safeguards on pilot and measure text readability and tail latency.
+
 ## Update for 0.3.0
 
 Install with `python -m pip install .` and run `fit image.jpg --max 500KB --mode balanced`. The installed wheel bundles the same 83,044 bytes of weights. The original measurements below refer to the reference implementation. See [additional holdout](docs/benchmark.md#additional-holdout) for the new comparison and [the README](README.md) for usage. Six tests now run. The new loader defaults to installed weights or the source checkout, with an optional explicit override.

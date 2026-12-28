@@ -3,7 +3,9 @@ import argparse
 from decimal import Decimal
 from pathlib import Path
 import re
-from PIL import Image, ImageOps
+import sys
+from PIL import Image
+from .files import convert, SUPPORTED
 from . import Encoder
 
 
@@ -21,38 +23,42 @@ def size(value):
 def main():
     p = argparse.ArgumentParser(description="Create a JPEG within a byte limit. May resize and strip metadata.")
     p.add_argument("input", type=Path)
-    p.add_argument("output", type=Path, nargs="?", help="Default is NAME-fit.jpg beside the input")
+    p.add_argument("output", type=Path, nargs="?", help="New JPEG path or destination folder for batch mode")
     p.add_argument("--max", "--bytes", dest="limit", type=size, required=True, metavar="SIZE")
     p.add_argument("--min-quality", type=int, default=1, help="JPEG quality floor (1-95). May reduce dimensions further.")
     p.add_argument("--models", type=Path, help="Override bundled model directory")
-    p.add_argument("--mode", choices=["guided", "balanced", "fast", "binary"], default="guided")
+    p.add_argument("--mode", choices=["adaptive", "guided", "balanced", "fast", "binary"], default="adaptive")
     p.add_argument("--background", choices=["white", "black"], help="Flatten transparency explicitly")
     args = p.parse_args()
-    out = args.output or args.input.with_name(args.input.stem + "-fit.jpg")
-    if out.suffix.lower() not in (".jpg", ".jpeg"):
-        p.error("Use a .jpg or .jpeg output filename")
     try:
-        if out.exists():
-            p.error(f"{out} exists. Choose a new filename")
-        with Image.open(args.input) as src:
-            if getattr(src, "n_frames", 1) > 1:
-                p.error("Select one frame before encoding")
-            im = ImageOps.exif_transpose(src)
-            if "A" in im.getbands() or "transparency" in im.info:
-                if not args.background:
-                    p.error("Choose --background white or --background black for transparency")
-                rgba = im.convert("RGBA")
-                im = Image.new("RGB", rgba.size, args.background)
-                im.paste(rgba, mask=rgba.getchannel("A"))
-            im = im.convert("RGB")
-            data = Encoder(args.mode, args.models, min_quality=args.min_quality).encode(im, args.limit)
-        if len(data) > args.limit:
-            p.error("Encoder exceeded budget. Output was not written")
-        with out.open("xb") as f:
-            f.write(data)
-        print(f"{out} ({len(data):,} of {args.limit:,} bytes)")
-    except (OSError, ValueError, Image.DecompressionBombError) as exc:
+        encoder = Encoder(args.mode, args.models, min_quality=args.min_quality)
+        batch = args.input.is_dir()
+        if batch:
+            dest = args.output or args.input / "fit-output"
+            if dest.resolve() == args.input.resolve():
+                p.error("Choose a separate destination folder")
+            sources = sorted(x for x in args.input.iterdir()
+                             if x.is_file() and x.suffix.lower() in SUPPORTED)
+            if not sources:
+                p.error("No supported images in that folder")
+            dest.mkdir(parents=True, exist_ok=True)
+            jobs = [(x, dest / (x.name + ".jpg")) for x in sources]
+        else:
+            jobs = [(args.input, args.output or args.input.with_name(args.input.stem + "-fit.jpg"))]
+    except (OSError, ValueError) as exc:
         p.error(str(exc))
+    failed = 0
+    for source, out in jobs:
+        try:
+            count = convert(source, out, encoder, args.limit, args.background)
+            print(f"{out} ({count:,} of {args.limit:,} bytes)")
+        except (OSError, ValueError, Image.DecompressionBombError) as exc:
+            print(f"{source}: {exc}", file=sys.stderr)
+            failed += 1
+    if batch:
+        print(f"{len(jobs) - failed} saved, {failed} failed")
+    if failed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

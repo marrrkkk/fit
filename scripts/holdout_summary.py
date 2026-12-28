@@ -1,11 +1,15 @@
 """Group bootstrap over independent sources, retaining all byte caps."""
+import sys
+compare = "--adaptive" in sys.argv
+primary = "adaptive" if compare else "balanced"
 import csv
 import json
 from pathlib import Path
 import numpy as np
 
-rows = list(csv.DictReader(Path('results/holdout.csv').open()))
+rows = list(csv.DictReader(Path('results/adaptive.csv' if compare else 'results/holdout.csv').open()))
 methods = ['balanced', 'guided', 'native', 'pilot', 'rate']
+if compare: methods[1]=primary
 manifest = json.loads(Path('data/holdout.json').read_text())
 expected = {(r['id']+'-'+str(page), rate, method)
             for r in manifest for page in r['pages']
@@ -26,10 +30,10 @@ for kind in ['all','photo','screen','doc']:
     counts=rng.multinomial(n,np.full(n,1/n),size=5000)
     print(kind,len(groups)//4,'images',n,'groups')
     for name,a in matrix.items():
-        delta = (matrix['balanced']-a)[:,[0,2]]
+        delta = (matrix[primary]-a)[:,[0,2]]
         boot = counts@(mask@delta)/(counts@mask.sum(1))[:,None]
         print(name,'SSIM %.6f PSNR %.3f median %.3f p95 %.3f'%
               (*a[:,:2].mean(0),*np.percentile(a[:,2],[50,95])))
-        if name!='balanced':
-            print('  balanced minus row, means and paired 95% bounds (SSIM, ms)',
+        if name!=primary:
+            print('  '+primary+' minus row, means and paired 95% bounds (SSIM, ms)',
                   np.round(np.column_stack((delta.mean(0),np.percentile(boot,[2.5,97.5],axis=0).T)),6).tolist())

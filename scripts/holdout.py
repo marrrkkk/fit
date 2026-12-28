@@ -1,6 +1,7 @@
 """Fresh source groups. Run from the repository root with PYTHONPATH=src."""
 from pathlib import Path
-import csv, json, time
+import csv, json, time, sys
+from fit.model import adaptive
 import numpy as np
 from PIL import Image
 from data import render
@@ -10,6 +11,7 @@ from fit.model import load, balanced, fast, guided_search
 from fit.codec import scaled, CONFIGS
 
 def main():
+    compare = "--adaptive" in sys.argv
     src=json.loads(Path('data/holdout.json').read_text())
     prev=json.loads(Path('data/sources.json').read_text())
     assert not {s['blob'] for s in src} & {s['blob'] for s in prev}
@@ -19,6 +21,8 @@ def main():
     model=load('models/fit.npz')
     qmodel=load('models/quality.npz')
     def run(name, im, cap):
+        if name=='adaptive':
+            return adaptive(im,cap,model,qmodel)
         if name=='balanced':
             return balanced(im,cap,model,qmodel)
         if name=='guided':
@@ -36,7 +40,9 @@ def main():
         raise ValueError('Infeasible cap')
     rng=np.random.default_rng(321)
     methods=['balanced','guided','pilot','rate','native']
-    with open('results/holdout.csv','w',newline='') as f:
+    if compare:
+        methods=['adaptive','balanced','pilot','rate','native']
+    with open('results/adaptive.csv' if compare else 'results/holdout.csv','w',newline='') as f:
         out=csv.writer(f,lineterminator='\n')
         out.writerow(['key','group','kind','bpp','cap','method','bytes','ssim','psnr','ms'])
         for row in src:

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fit · Subscale</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f1;color:#162f2a;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1080px,92%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:26px 0;border-bottom:1px solid #ccd6cd}strong{letter-spacing:-1px;font-size:23px}
+small,footer{font-size:13px;color:#475e55}.dot{display:inline-block;background:#288064;width:8px;height:8px;border-radius:50%;margin-right:6px}
+h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.055em;line-height:1.1;margin:42px 0 24px}
+section{display:grid;grid-template-columns:minmax(0,1fr) 305px;border:1px solid #d5ded4;border-radius:20px;background:white;overflow:hidden}
+aside{padding:24px}label{display:block;font-size:14px;font-weight:600;margin:0 0 7px}input,select,button,a{font:inherit;border:1px solid #cbd6cb;border-radius:10px;padding:11px;background:white;color:inherit;max-width:100%}
+button,a,select{cursor:pointer}button:hover,a:hover{filter:brightness(.95)}input,select{width:100%;margin-bottom:19px}
+#stage{min-height:435px;background:#e8ede5;display:flex;flex-direction:column;padding:20px;position:relative;justify-content:center}
+#stage.over{outline:3px dashed #216149;outline-offset:-10px}
+#drop{border:2px dashed #afc3b4;border-radius:15px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#drop b{font-size:22px;letter-spacing:-.04em}#drop svg{color:#286047}
+.action{background:#174f40;color:white;text-align:center;font-weight:600;border:none;display:block;width:100%;text-decoration:none}
+button:disabled{cursor:default;opacity:.5}#save{background:#c5ee83;color:#152d23;margin-top:10px}
+[hidden]{display:none!important}#preview{display:grid;grid-template-columns:1fr;gap:12px}
+#preview img{display:block;width:100%;height:360px;object-fit:contain}
+#preview button{font-size:14px;padding:7px 10px}button[aria-pressed=true]{background:#174f40;color:#fff}
+#info,#status{overflow-wrap:anywhere;font-size:14px;margin:10px 0 0}footer{padding:18px 0 35px}
+@media(max-width:760px){section{grid-template-columns:1fr}#stage{min-height:280px;padding:12px}#preview img{height:260px}h1{margin-top:24px}}
+</style></head>
+<body><main>
+<header><strong>Fit <small> / Subscale</small></strong><small><span class="dot"></span>Running on this computer</small></header>
+<h1>Make your image fit.</h1>
+<section><div id="stage">
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/bmp,image/avif" hidden>
+<div id="drop">
+<svg width="54" height="54" viewBox="0 0 54 54" stroke="currentColor" fill="none" stroke-width="2.5" aria-hidden="true"><rect x="4" y="6" width="46" height="42" rx="9"/><circle cx="18" cy="19" r="4"/><path d="M5 38l12-10 9 7 11-14 13 13"/></svg>
+<b>Drop an image here</b><button id="pick">Choose image</button><small>JPEG, PNG, WebP, BMP or AVIF · up to 32 MiB</small></div>
+<div id="preview" hidden><div class="row"><div><button id="original">Original</button> <button id="result" disabled>JPEG</button></div><button id="change">Change image</button></div>
+<img id="photo" alt="Image preview"><div id="info"></div></div>
+</div>
+<aside><label for="cap">Maximum file size</label>
+<div style="display:grid;grid-template-columns:1fr 100px;gap:8px"><input id="cap" type="number" min="0.001" step="any" value="500"><select id="unit" aria-label="Size unit"><option value="1000">KB</option><option value="1000000">MB</option><option value="1024">KiB</option><option value="1">bytes</option></select></div>
+<label for="mode">Compression</label><select id="mode"><option value="adaptive">Adaptive</option><option value="guided">Guided</option><option value="balanced">Balanced</option><option value="fast">Fast</option></select>
+<label for="bg">Transparent background</label><select id="bg"><option>white</option><option>black</option></select>
+<label for="floor">Minimum JPEG quality (1–95)</label><input id="floor" type="number" min="1" max="95" value="1">
+<button id="go" class="action" disabled>Compress image</button>
+<a class="action" hidden id="save" download>Save JPEG</a>
+<p role="status" id="status"></p></aside></section>
+<footer>Images stay on this computer. Fit may resize your image and remove metadata. Keep the original.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), file=el('file'),stage=el('stage'),go=el('go'),save=el('save'),msg=el('status');
+let input,src,out,blob,version=0;
+function show(after){
+ const image=el('photo');image.src=after?out:src;
+ el('original').setAttribute('aria-pressed',!after);el('result').setAttribute('aria-pressed',after);
+ const f=after?blob:input;
+ image.onload=()=>el('info').textContent=(after?'JPEG':input.name)+' · '+image.naturalWidth+' × '+image.naturalHeight+' · '+f.size.toLocaleString()+' bytes';
+ image.onerror=()=>el('info').textContent='Preview unavailable for this file.';
+}
+function reset(){
+ version++;save.hidden=true;save.removeAttribute('href');el('result').disabled=true;
+ if(out)URL.revokeObjectURL(out);out=null;blob=null;msg.textContent='';go.disabled=!input;if(input)show(false);
+}
+function choose(f){
+ if(!f)return;
+ if(f.size>33554432){msg.textContent='Use the command line for images above 32 MiB.';return}
+ if(src)URL.revokeObjectURL(src);input=f;src=URL.createObjectURL(f);
+ el('preview').hidden=false;el('drop').hidden=true;reset();
+}
+el('pick').onclick=el('change').onclick=()=>file.click();
+file.onchange=()=>{choose(file.files[0]);file.value=''};
+stage.ondragover=e=>{e.preventDefault();stage.classList.add('over')};
+stage.ondragleave=()=>stage.classList.remove('over');
+stage.ondrop=e=>{e.preventDefault();stage.classList.remove('over');choose(e.dataTransfer.files[0])};
+el('original').onclick=()=>show(false);el('result').onclick=()=>show(true);
+document.querySelectorAll('aside input,select').forEach(x=>x.oninput=reset);
+go.onclick=async()=>{
+ reset();const id=version,bytes=Math.floor(Number(el('cap').value)*Number(el('unit').value));
+ if(!Number.isSafeInteger(bytes)||bytes<=0||!el('floor').value||!el('floor').checkValidity()){msg.textContent='Check the size and quality limits.';return}
+ go.disabled=true;msg.textContent='Compressing locally…';
+ try{
+ const query=new URLSearchParams({bytes,mode:el('mode').value,bg:el('bg').value,floor:el('floor').value});
+ const res=await fetch('/encode?'+query,{method:'POST',body:input,headers:{'X-Fit':'local'}});
+ if(!res.ok)throw new Error(await res.text());
+ const data=await res.blob();if(id!==version)return;
+ if(data.size>bytes)throw new Error('Output exceeds the limit.');
+ blob=data;out=URL.createObjectURL(data);save.href=out;save.download=input.name.replace(/\.[^.]+$/,'')+'-fit.jpg';
+ save.hidden=false;el('result').disabled=false;show(true);
+ msg.textContent=data.size.toLocaleString()+' of '+bytes.toLocaleString()+' bytes.'+(data.size>=input.size?' The original is already smaller or equal.':'');
+ }catch(e){if(id===version)msg.textContent=e.message}
+ finally{if(id===version)go.disabled=false}
+};
+</script></body></html>

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "subscale-fit"
-version = "0.3.0"
+version = "0.4.0"
 description = "CPU-only JPEG compression with strict output byte limits"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.26", "Pillow>=10"]
@@ -12,6 +12,7 @@ readme = "README.md"
 
 [project.scripts]
 fit = "fit.__main__:main"
+fit-ui = "fit.ui:main"
 
 [tool.setuptools]
 packages = ["fit", "fit.weights"]
@@ -19,4 +20,5 @@ package-dir = {fit = "src/fit", "fit.weights" = "models"}
 include-package-data = false
 
 [tool.setuptools.package-data]
+"fit" = ["index.html"]
 "fit.weights" = ["fit.npz", "quality.npz"]
