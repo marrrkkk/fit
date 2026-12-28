@@ -27,7 +27,7 @@ def main():
     p.add_argument("--max", "--bytes", dest="limit", type=size, required=True, metavar="SIZE")
     p.add_argument("--min-quality", type=int, default=1, help="JPEG quality floor (1-95). May reduce dimensions further.")
     p.add_argument("--models", type=Path, help="Override bundled model directory")
-    p.add_argument("--mode", choices=["adaptive", "guided", "balanced", "fast", "binary"], default="adaptive")
+    p.add_argument("--mode", choices=["smart", "swift", "adaptive", "guided", "balanced", "fast", "binary"], default="smart")
     p.add_argument("--background", choices=["white", "black"], help="Flatten transparency explicitly")
     args = p.parse_args()
     try:

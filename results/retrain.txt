@@ -1,0 +1,2 @@
+1752 examples from 146 images
+weights 88068

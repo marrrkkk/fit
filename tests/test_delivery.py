@@ -30,7 +30,7 @@ class DeliveryTests(unittest.TestCase):
             try:
                 origin = "http://" + server.address
                 self.assertIn(b"Choose image", urlopen(origin).read())
-                url = origin + "/encode?mode=adaptive&bytes=3500&floor=1&bg=white"
+                url = origin + "/encode?mode=smart&bytes=3500&floor=1&bg=white"
                 raw = Path("experiments/digits/example.png").read_bytes()
                 with self.assertRaises(HTTPError) as error:
                     urlopen(Request(url, data=raw))

@@ -1,0 +1,32 @@
+all 15 images 11 groups
+smart SSIM 0.951794 PSNR 33.162 median 8.401 p95 16.734
+adaptive SSIM 0.944551 PSNR 32.869 median 10.490 p95 25.807
+  smart minus row, means and paired 95% bounds (SSIM, ms) [[0.007243, 0.004126, 0.009278], [-3.868892, -4.708221, -2.589903]]
+pilot SSIM 0.937850 PSNR 32.778 median 14.103 p95 25.970
+  smart minus row, means and paired 95% bounds (SSIM, ms) [[0.013945, 0.005006, 0.030189], [-6.11033, -7.929036, -4.382091]]
+rate SSIM 0.938159 PSNR 32.652 median 12.037 p95 27.092
+  smart minus row, means and paired 95% bounds (SSIM, ms) [[0.013635, 0.007093, 0.022008], [-3.67398, -5.133345, -2.517086]]
+native SSIM 0.939416 PSNR 31.414 median 8.025 p95 18.925
+  smart minus row, means and paired 95% bounds (SSIM, ms) [[0.012379, 0.006407, 0.021542], [-0.454839, -2.138507, 1.251783]]
+lookup SSIM 0.946217 PSNR 32.919 median 8.815 p95 21.263
+  smart minus row, means and paired 95% bounds (SSIM, ms) [[0.005577, -5e-06, 0.012268], [-1.428676, -2.479981, -0.322207]]
+swift SSIM 0.951395 PSNR 33.070 median 7.585 p95 15.299
+  smart minus row, means and paired 95% bounds (SSIM, ms) [[0.000399, 9.2e-05, 0.000644], [0.779109, -0.058817, 1.569212]]
+lookup-swift SSIM 0.945782 PSNR 32.816 median 9.097 p95 22.341
+  smart minus row, means and paired 95% bounds (SSIM, ms) [[0.006012, 0.000254, 0.012832], [-1.249557, -2.175979, 0.209222]]
+screen 15 images 11 groups
+smart SSIM 0.951794 PSNR 33.162 median 8.401 p95 16.734
+adaptive SSIM 0.944551 PSNR 32.869 median 10.490 p95 25.807
+  smart minus row, means and paired 95% bounds (SSIM, ms) [[0.007243, 0.004072, 0.009292], [-3.868892, -4.673171, -2.573539]]
+pilot SSIM 0.937850 PSNR 32.778 median 14.103 p95 25.970
+  smart minus row, means and paired 95% bounds (SSIM, ms) [[0.013945, 0.004866, 0.029582], [-6.11033, -7.958652, -4.327037]]
+rate SSIM 0.938159 PSNR 32.652 median 12.037 p95 27.092
+  smart minus row, means and paired 95% bounds (SSIM, ms) [[0.013635, 0.007166, 0.021523], [-3.67398, -5.15834, -2.533434]]
+native SSIM 0.939416 PSNR 31.414 median 8.025 p95 18.925
+  smart minus row, means and paired 95% bounds (SSIM, ms) [[0.012379, 0.00629, 0.020791], [-0.454839, -2.107941, 1.138184]]
+lookup SSIM 0.946217 PSNR 32.919 median 8.815 p95 21.263
+  smart minus row, means and paired 95% bounds (SSIM, ms) [[0.005577, 7e-06, 0.012254], [-1.428676, -2.435871, -0.315592]]
+swift SSIM 0.951395 PSNR 33.070 median 7.585 p95 15.299
+  smart minus row, means and paired 95% bounds (SSIM, ms) [[0.000399, 9.5e-05, 0.000646], [0.779109, -0.053301, 1.549899]]
+lookup-swift SSIM 0.945782 PSNR 32.816 median 9.097 p95 22.341
+  smart minus row, means and paired 95% bounds (SSIM, ms) [[0.006012, 0.000275, 0.012793], [-1.249557, -2.166147, 0.256093]]

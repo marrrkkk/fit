@@ -18,7 +18,7 @@ class UserTests(unittest.TestCase):
     def test_floor(self):
         im=Image.open('experiments/digits/example.png').convert('RGB')
         expected=Image.open(BytesIO(encode(im,50,2))).quantization[0]
-        for mode in ('guided','balanced','fast','binary'):
+        for mode in ('smart','swift','adaptive','guided','balanced','fast','binary'):
             encoder=Encoder(mode,min_quality=50)
             b=encoder.encode(im,6500)
             self.assertLessEqual(len(b),6500)

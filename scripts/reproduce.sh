@@ -8,12 +8,13 @@ if [ "${REGENERATE:-0}" = 1 ]; then
     python scripts/labels.py train
     python scripts/labels.py test
 fi
-python scripts/train.py >results/training.txt
-python scripts/baselines.py
-python scripts/train_speed.py >results/size.txt
+python scripts/expand.py
+python scripts/retrain.py >results/retrain.txt
 python -m unittest discover -s tests
-python scripts/benchmark.py
-python scripts/benchmark.py --speed
-python scripts/guided.py
-python scripts/stability.py
-python scripts/summary.py >results/summary.txt
+python scripts/unseen.py
+python scripts/holdout_summary.py --unseen >results/unseen.txt
+python scripts/unseen.py --followup
+python scripts/holdout_summary.py --followup >results/followup.txt
+python scripts/unseen.py --terminal
+python scripts/holdout_summary.py --terminal >results/terminal.txt
+python scripts/check_dark.py >results/dark.txt

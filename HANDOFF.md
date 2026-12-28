@@ -2,7 +2,11 @@
 
 **Start here if all you have is this repository.** This is Subscale's CPU-only JPEG compression project. The [reference commit](https://github.com/marrrkkk/fit/commit/881a7edeb71e2c30b3aa482a7f27320fb723866d) contains the tested RGB implementation, weights and measurements. No prior chat, private dataset, API key, GPU or external model service is needed.
 
-**Current decision.** Keep guided mode as the research baseline. The goal of clearly beating deterministic compression on both quality and speed is still open. The quality advantage is small and comes from photos. Repeat median latency was essentially tied. Do not advertise a universal win.
+## Update for 0.5.0
+
+Use Smart by default or run `fit image.png --max 250KB --mode swift` for fewer encoding attempts. The two current weight files total 88,068 bytes. The 0.4 files in archive are for research only and excluded from the package. The CLI, local browser and Python API now default to Smart. The [protocol](docs/benchmark.md) describes training, frozen comparisons and controls. Run `sh scripts/reproduce.sh` in a fresh clone with the pinned dependencies and a C++ compiler. The old scripts/train.py and scripts/train_speed.py train historical weights and overwrite current files if run directly.
+
+On the third evaluation Swift beat all tested deterministic policies on mean SSIM and median time. The new lookup baseline remained competitive on mixed data. Treat all three 0.5 sets as regression data from now on. Next validate on more near-black backgrounds, high-resolution sources and scanned forms. Report OCR or human judgments separately from RGB block SSIM.
 
 ## Update for 0.4.0
 

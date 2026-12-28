@@ -36,7 +36,7 @@ button:disabled{cursor:default;opacity:.5}#save{background:#c5ee83;color:#152d23
 </div>
 <aside><label for="cap">Maximum file size</label>
 <div style="display:grid;grid-template-columns:1fr 100px;gap:8px"><input id="cap" type="number" min="0.001" step="any" value="500"><select id="unit" aria-label="Size unit"><option value="1000">KB</option><option value="1000000">MB</option><option value="1024">KiB</option><option value="1">bytes</option></select></div>
-<label for="mode">Compression</label><select id="mode"><option value="adaptive">Adaptive</option><option value="guided">Guided</option><option value="balanced">Balanced</option><option value="fast">Fast</option></select>
+<label for="mode">Compression</label><select id="mode"><option value="smart">Smart</option><option value="swift">Swift</option><option value="adaptive">Adaptive</option><option value="guided">Guided</option><option value="balanced">Balanced</option><option value="fast">Fast</option></select>
 <label for="bg">Transparent background</label><select id="bg"><option>white</option><option>black</option></select>
 <label for="floor">Minimum JPEG quality (1–95)</label><input id="floor" type="number" min="1" max="95" value="1">
 <button id="go" class="action" disabled>Compress image</button>

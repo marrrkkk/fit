@@ -1,13 +1,13 @@
 # fit
 
-Fit is a CPU-only JPEG controller from Subscale. It predicts which resolution and chroma settings to use, then checks the encoded bytes against a hard limit. The output is an ordinary JPEG. The two trained weight files total **83,044 bytes**. NumPy, Pillow and runtime buffers are separate.
+Fit is a CPU-only JPEG controller from Subscale. It predicts which resolution and chroma settings to use, then checks the encoded bytes against a hard limit. The output is an ordinary JPEG. The two trained weight files total **88,068 bytes**. NumPy, Pillow and runtime buffers are separate.
 
 ## Install and compress
 
 Use Python 3.10+ (tested on 3.12). From a clone run `python -m pip install .` or install directly from GitHub.
 
 ```sh
-python -m pip install "git+https://github.com/marrrkkk/fit.git"
+python -m pip install --upgrade "git+https://github.com/marrrkkk/fit.git"
 fit-ui
 ```
 
@@ -23,17 +23,53 @@ fit screenshot.png small.jpg --max 1MiB --min-quality 10
 
 The folder command processes the top level only and appends .jpg to each filename to avoid collisions. The size limit applies per image. Failures are reported individually with a nonzero exit status. The single-photo command writes `photo-fit.jpg`. Fit refuses overwrites. KB and MB are decimal. KiB and MiB are binary. Exact limits such as `--bytes 150000` still work. For a transparent image, explicitly pass `--background white` or `--background black`. Fit can resize, strip metadata and change colors. Keep originals. Render PDF pages before encoding.
 
-The wheel includes both models. Adaptive is the default in the CLI and browser. It detects flat graphics and can try a smaller resolution or preserve more color detail. The Python API retains guided as its default. Balanced samples fewer rows for pixel statistics and can accept a feasible JPEG within 1% of the cap early. Fast allows 3.5% early stopping. Binary uses only the 51,658-byte scale model. A quality floor between 1 and 95 rejects encodes below the requested JPEG setting, potentially shrinking dimensions further or returning an error. It cannot guarantee readability.
+The wheel includes both models. Smart is the default for the CLI, browser and Python API. It can use optimized JPEG Huffman coding on flat graphics at tight limits. Swift uses the same networks with a more conservative initial quality estimate and earlier stopping. Select it with `--mode swift`. To reproduce the old Python search explicitly select guided. Earlier modes use the new weights unless you supply `--models archive/v04` in a clone. Balanced samples fewer rows for pixel statistics and can accept a feasible JPEG within 1% of the cap early. Fast allows 3.5% early stopping. Binary uses only the 52,458-byte scale model. A quality floor between 1 and 95 rejects encodes below the requested JPEG setting, potentially shrinking dimensions further or returning an error. It cannot guarantee readability.
 
 ```python
 from fit import Encoder
 from PIL import Image, ImageOps
 
-encoder = Encoder("adaptive", min_quality=10)
+encoder = Encoder("smart", min_quality=10)
 with Image.open("photo.jpg") as source:
     jpeg = encoder.encode(ImageOps.exif_transpose(source).convert("RGB"), 500_000)
 assert len(jpeg) <= 500_000
 ```
+
+## Fit 0.5 results on unseen images
+
+We retrained both networks from scratch on 146 real images and pages, including 68 screenshots. The three evaluations below used separate repositories and four byte budgets per image. Each measured output fit. Timings cover in-memory CPU encoding. SSIM measures decoded pixel similarity and does not establish readability.
+
+### Final screenshot test
+
+15 new screenshots from 11 repositories, 60 cases. Smart had the highest mean block SSIM. Swift had the lowest median latency and exceeded every tested non-neural policy on mean SSIM. Against the lookup table with the same speed settings, Swift took 17% less median time. This small test includes related app themes and terminal views.
+
+| Policy | RGB block SSIM ↑ | PSNR dB ↑ | Median ms ↓ | p95 ms ↓ |
+| --- | ---: | ---: | ---: | ---: |
+| Native first | 0.93942 | 31.41 | 8.03 | 18.93 |
+| Rate | 0.93816 | 32.65 | 12.04 | 27.09 |
+| Pilot | 0.93785 | 32.78 | 14.10 | 25.97 |
+| Lookup | 0.94622 | 32.92 | 8.82 | 21.26 |
+| Lookup with Swift settings | 0.94578 | 32.82 | 9.10 | 22.34 |
+| Fit 0.4 adaptive | 0.94455 | 32.87 | 10.49 | 25.81 |
+| Fit 0.5 smart | **0.95179** | **33.16** | 8.40 | 16.73 |
+| Fit 0.5 swift | 0.95140 | 33.07 | **7.59** | **15.30** |
+
+### Earlier mixed-source tests in this release
+
+| Policy | First 35 images, SSIM / median ms | Next 28 images, SSIM / median ms |
+| --- | ---: | ---: |
+| Native first | 0.89827 / 7.38 | 0.90264 / 9.70 |
+| Rate | 0.90898 / 9.69 | 0.91258 / 12.10 |
+| Pilot | 0.90440 / 12.14 | 0.90805 / 15.27 |
+| Lookup | 0.92224 / 6.74 | 0.92227 / 11.22 |
+| Lookup with Swift settings | — | 0.92184 / 9.95 |
+| Fit 0.4 adaptive | 0.91002 / 11.00 | 0.91534 / 14.51 |
+| Fit 0.5 smart | 0.92367 / 8.43 | 0.91675 / 11.17 |
+| Fit 0.5 swift | — | 0.91660 / 10.26 |
+
+Smart beat pilot, rate and 0.4 on both metrics on both sets. The stronger lookup was faster on the first set and had higher SSIM on the second. These are the original measurements before the dark-background fix. On the second set we found a severe failure on a weather terminal. After the fix the worst case rose from 0.31648 to 0.88866. This retest is a regression check. On the final set one screenshot triggered the fix, with a mean change across all 60 cases of −0.00027. The screenshot win does not establish that the fix itself generalizes.
+
+See the [protocol](docs/benchmark.md), [initial results](results/unseen.txt), [follow-up](results/followup.txt), [final screenshots](results/terminal.txt) and [dark-background checks](results/dark.txt). The earlier sections below describe previous releases.
 
 ## Fit 0.4.0 regression results
 
@@ -94,4 +130,4 @@ Only photos showed a clear SSIM improvement. No category demonstrated a clear wi
 - [Summary](results/summary.txt) and [per-case metrics](results/guided.csv)
 - [Tests](tests) and [earlier numeric OCR experiments](experiments/digits)
 
-Run `PYTHONPATH=src python -m unittest discover -s tests` for local tests. Run `sh scripts/reproduce.sh` for a full training and benchmark pass with the cached compression labels. See the protocol for dependencies. License for project code is MIT.
+Run `PYTHONPATH=src python -m unittest discover -s tests` for local tests. Run `sh scripts/reproduce.sh` from a clean checkout to retrain 0.5 and rerun both evaluations. See the protocol for dependencies. License for project code is MIT.

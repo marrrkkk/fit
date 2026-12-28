@@ -1,0 +1,15 @@
+unseen 0 eligible cases out of 140 mean SSIM change across all cases 0.0
+screen_v5Z5_0-0 0.25 before 0.316482 after 0.888655
+screen_v5Z5_0-0 0.5 before 0.709470 after 0.942066
+screen_v5Z5_0-0 1.0 before 0.883120 after 0.963728
+screen_v5Z5_0-0 2.0 before 0.980818 after 0.980818
+screen_v5Z6_1-0 0.25 before 0.930155 after 0.928609
+screen_v5Z6_1-0 0.5 before 0.958777 after 0.958777
+screen_v5Z6_1-0 1.0 before 0.995121 after 0.995234
+screen_v5Z6_1-0 2.0 before 0.998178 after 0.998178
+followup 8 eligible cases out of 112 mean SSIM change across all cases 0.007892351490159353
+screen_v5W11_0-0 0.25 before 0.667456 after 0.652575
+screen_v5W11_0-0 0.5 before 0.918535 after 0.916592
+screen_v5W11_0-0 1.0 before 0.959599 after 0.960053
+screen_v5W11_0-0 2.0 before 0.986821 after 0.986866
+terminal 4 eligible cases out of 60 mean SSIM change across all cases -0.0002720909553420655

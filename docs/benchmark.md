@@ -1,4 +1,34 @@
-# Real-image protocol
+# Fit 0.5 CPU evaluation
+
+## Training and data separation
+
+We trained both ensembles from scratch on 146 inputs (45 photos, 68 screenshots and 33 document images or pages). We used the 75 training inputs in [sources](../data/sources.json), all 37 former [regression inputs](../data/holdout.json), and [34 more screenshots](../data/extra.json) from Godot, Spyder and Fastfetch. Two crops plus the original at four budgets give 1,752 examples. The previous 47 test inputs informed development of the search. All previous sets are now development data.
+
+The [initial evaluation](../data/unseen.json) has 20 photos, eight screenshots and seven rendered pages from 14 repositories. The [follow-up](../data/followup.json) has nine photos, 13 screenshots and six rendered pages from 13 other repositories. Before scoring we checked repository disjointness, Git blob hashes and grayscale thumbnails for likely duplicates, including a kite photo present in both collections. No image crops from these sets entered training. Related images within each set can remain. Git blob checks reject changed sources, including those whose download URL uses a branch. Third-party originals are excluded.
+
+The first evaluation used [frozen code and hashes](https://github.com/marrrkkk/fit/tree/a417e5eb962a1e7140c250c2678fe9eed4cbf21c). After seeing the speed gap to lookup we tried earlier stopping on older development data. We froze [the second comparison](https://github.com/marrrkkk/fit/tree/097bfe9177bd913a72b9a81e16d6d403318557ad) before evaluating Swift. Treat these as separate tests. Use results/freeze.sha256 at the first commit and results/followup.sha256 at the second.
+
+## Model and comparison
+
+Four 48×24 hidden-layer networks rank candidates by predicted square-root SSIM loss. Three 44×22 networks estimate starting JPEG quality. Training uses sparse pixel statistics, ten standard choices and two full-resolution optimized Huffman choices for flat images. Optimized coding can leave more room for detail at a given byte cap. Smart and Swift enable it below 0.8 bits per pixel when at least half the sampled horizontal luma differences are below one. Their resized outputs use bicubic interpolation for speed, while training labels used Lanczos. Smart stops early at 94% budget use on the first attempt or 90% later. Swift lowers the initial estimate by one or two quality points in the middle of the range and uses 90% and 87%. Both check actual bytes and have fallback searches.
+
+Adaptive runs with archived 0.4 weights. Native, rate and pilot retain the earlier guided search and original training parameters. The stronger lookup control uses the same expanded training labels, four strip probes, flatness split, candidate mask, resizing and search as Smart. It bins the ratio of byte budget to quality-42 strip cost into 17 quantile bins per flatness group and uses mean candidate quality with an infeasibility penalty and median starting settings. Lookup-swift applies Swift's changes to this table. These are deterministic non-neural controls, including tables fitted to data. The networks also produce deterministic results. The broad improvements against older methods include codec and search changes.
+
+## Final screenshot evaluation
+
+A black-background weather terminal in the follow-up lost fidelity at low JPEG settings. We then added a safeguard to Smart, Swift and both matched lookup controls. If at least half the sampled differences are flat and more than half the sampled luminances are below eight, the encoder avoids optimized 4:4:4 when its predicted setting is below 12. Below quality 90 it chooses DC quantization steps that divide eight to preserve uniform neutral backgrounds. All other coefficients keep their standard JPEG tables. A test verifies black pixels and the byte limit.
+
+The [third freeze](https://github.com/marrrkkk/fit/tree/8706694470660abdb5539ba836ba9302f6cc1028) covers [15 further screenshots](../data/terminal.json) from 11 other repositories. The sample includes themes, terminal applications and multiple Broot views. Smart and Swift both beat their corresponding lookup controls on SSIM and median time here. The 95% interval for Smart minus lookup SSIM narrowly includes zero. See [all paired results](../results/terminal.txt). The [isolated safeguard check](../results/dark.txt) records mixed effects. The original failure improved substantially. On the fresh set only one image triggered the rule and its lowest-budget SSIM fell by 0.0149.
+
+## Reproduce
+
+Use Python 3.12, a C++ compiler and the pinned requirements. Run `sh scripts/reproduce.sh` in a clean checkout. This rebuilds labels for added sources, refits the weights and writes measurements. Set `REGENERATE=1` to rebuild the original labels too. To summarize just the committed results, run `python scripts/holdout_summary.py --unseen` and `python scripts/holdout_summary.py --followup`. Use `python scripts/holdout_summary.py --terminal` for the last set. For historical reproducibility the first two runs disable the final safeguard. Pass `--regression` to scripts/unseen.py to measure the current encoder on either prior set without overwriting the published CSV.
+
+The measurements use the RGB block metric below, four caps from 0.25 to 2 bits per pixel, a 1,250-byte minimum and a maximum long side of 960 pixels. Timings on a shared AMD EPYC 9V74 with single-threaded OpenBLAS start with decoded RGB and loaded weights and end with JPEG bytes. Each case uses one warm-up and three randomized measured repetitions, checking identical bytes and cap compliance. Reported median and p95 summarize per-case medians. Paired intervals resample whole repositories 5,000 times and apply to mean differences. They do not quantify median uncertainty. Small samples, shared host load and related images limit interpretation. No human readability or OCR test was performed.
+
+---
+
+# Historical protocol through Fit 0.4
 
 ## Scope and data
 
@@ -24,7 +54,7 @@ Timings start with a decoded RGB image in memory and end with JPEG bytes. They i
 
 ## Reproduction
 
-Use Python 3.12, a C++ compiler and the pinned requirements from the project root. Run `sh scripts/reproduce.sh` to fetch verified inputs, rebuild weights from measured labels and rerun comparisons. Set `REGENERATE=1` to also regenerate all labels. Use a clean copy because this writes weights and results. To use a local cache set `FIT_INPUTS` to a directory with the original files named by manifest ID without extensions. Different JPEG, rasterizer and font versions may change the scores. To summarize the published CSV files without downloading images, run `python scripts/summary.py`.
+Use Python 3.12, a C++ compiler and the pinned requirements from the project root. At the 0.4 commit, run `sh scripts/reproduce.sh` to fetch verified inputs, rebuild weights from measured labels and rerun comparisons. Set `REGENERATE=1` to also regenerate all labels. Use a clean copy because this writes weights and results. To use a local cache set `FIT_INPUTS` to a directory with the original files named by manifest ID without extensions. Different JPEG, rasterizer and font versions may change the scores. To summarize the published CSV files without downloading images, run `python scripts/summary.py`.
 
 After observing a close timing difference between Fit and the pilot, we repeated these two policies in shuffled case order, with one warm-up and six timed repetitions alternating which method went first. The script checks output lengths against the guided comparison. This estimates measurement repeatability on the same machine, not generalization across hardware.
 

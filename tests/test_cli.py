@@ -11,7 +11,7 @@ class CommandTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             original=Path(td)/'in.png'
             Image.new('RGB',(512,480),'navy').save(original)
-            for mode in ('binary','guided','fast'):
+            for mode in ('smart','swift','binary','guided','fast'):
                 result=Path(td)/(mode+'.jpg')
                 cmd=[sys.executable,'-m','fit',str(original),str(result),'--bytes','2500','--mode',mode]
                 subprocess.run(cmd,check=True,capture_output=True)
