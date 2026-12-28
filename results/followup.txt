@@ -1,0 +1,64 @@
+all 28 images 13 groups
+smart SSIM 0.916753 PSNR 33.405 median 11.174 p95 23.654
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[-0.000151, -0.001383, 0.002038], [-0.666501, -1.591827, 0.218766]]
+adaptive SSIM 0.915343 PSNR 33.143 median 14.512 p95 44.858
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.00126, -0.015896, 0.012068], [-7.357009, -11.492377, -4.100396]]
+pilot SSIM 0.908052 PSNR 33.010 median 15.272 p95 36.403
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.00855, -0.010053, 0.018742], [-5.886437, -8.258198, -4.0666]]
+rate SSIM 0.912578 PSNR 33.010 median 12.103 p95 28.047
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.004024, -0.013293, 0.014768], [-2.604821, -4.474366, -1.174103]]
+native SSIM 0.902635 PSNR 31.999 median 9.700 p95 21.999
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.013967, -0.00641, 0.026785], [0.801562, -0.72541, 2.096771]]
+lookup SSIM 0.922273 PSNR 33.426 median 11.224 p95 27.730
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[-0.00567, -0.025517, 0.002922], [-1.074551, -2.61822, 0.567634]]
+swift SSIM 0.916602 PSNR 33.361 median 10.257 p95 24.521
+lookup-swift SSIM 0.921836 PSNR 33.354 median 9.945 p95 25.670
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[-0.005233, -0.02496, 0.002997], [-0.296707, -2.066967, 1.421633]]
+photo 9 images 3 groups
+smart SSIM 0.870924 PSNR 31.777 median 8.547 p95 21.242
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[-0.000429, -0.000568, -0.000225], [0.800618, 0.114723, 4.090795]]
+adaptive SSIM 0.873276 PSNR 31.849 median 12.147 p95 26.199
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[-0.002781, -0.004052, -0.00049], [-2.794517, -4.319657, 2.225875]]
+pilot SSIM 0.856546 PSNR 31.579 median 12.442 p95 37.892
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.013949, 0.000867, 0.022659], [-4.34906, -14.179108, -1.737098]]
+rate SSIM 0.869145 PSNR 31.772 median 9.304 p95 26.457
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.00135, 0.000843, 0.001751], [-0.899169, -4.084179, 2.401532]]
+native SSIM 0.842151 PSNR 30.888 median 8.601 p95 19.078
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.028345, 0.01002, 0.040515], [1.440999, -0.876401, 8.760493]]
+lookup SSIM 0.868865 PSNR 31.764 median 9.015 p95 25.106
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.001631, -0.000194, 0.002572], [-0.503894, -2.57712, 7.367367]]
+swift SSIM 0.870495 PSNR 31.747 median 9.434 p95 27.073
+lookup-swift SSIM 0.868036 PSNR 31.704 median 8.302 p95 24.920
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.00246, -5.3e-05, 0.003806], [0.1316, -2.05608, 4.332408]]
+screen 13 images 8 groups
+smart SSIM 0.924845 PSNR 33.711 median 11.898 p95 22.277
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.000167, -0.002178, 0.005306], [-0.652664, -1.279656, 0.036596]]
+adaptive SSIM 0.927397 PSNR 33.379 median 14.470 p95 33.874
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[-0.002385, -0.040271, 0.015598], [-6.814738, -12.509496, -3.976735]]
+pilot SSIM 0.921827 PSNR 33.283 median 16.266 p95 34.799
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.003184, -0.037508, 0.023368], [-6.468106, -10.134189, -4.387995]]
+rate SSIM 0.922892 PSNR 33.294 median 12.299 p95 30.177
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.002119, -0.036718, 0.022482], [-3.686696, -6.725004, -1.737847]]
+native SSIM 0.919635 PSNR 31.994 median 9.899 p95 23.650
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.005377, -0.036371, 0.025708], [0.116875, -3.190603, 2.272882]]
+lookup SSIM 0.938288 PSNR 33.841 median 10.880 p95 24.836
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[-0.013277, -0.058375, 0.004705], [-0.253436, -3.250089, 1.483446]]
+swift SSIM 0.925012 PSNR 33.676 median 10.943 p95 20.871
+lookup-swift SSIM 0.937939 PSNR 33.745 median 9.784 p95 22.400
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[-0.012928, -0.057615, 0.004338], [0.557692, -3.050845, 2.89184]]
+doc 6 images 2 groups
+smart SSIM 0.967964 PSNR 35.187 median 12.957 p95 29.159
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[-0.000421, -0.000596, -0.000334], [-2.897162, -3.819618, -2.435934]]
+adaptive SSIM 0.952325 PSNR 34.576 median 21.434 p95 68.916
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.015218, 0.007968, 0.018843], [-15.375669, -15.956669, -14.21367]]
+pilot SSIM 0.955466 PSNR 34.561 median 18.324 p95 35.994
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.012076, 0.008933, 0.013648], [-6.932221, -7.93383, -4.929002]]
+rate SSIM 0.955381 PSNR 34.250 median 15.616 p95 26.260
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.012162, 0.008933, 0.013776], [-2.819237, -5.434074, -1.511818]]
+native SSIM 0.956529 PSNR 33.676 median 9.656 p95 19.141
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[0.011013, 0.007638, 0.012701], [1.325898, 0.983789, 1.496952]]
+lookup SSIM 0.967684 PSNR 35.019 median 14.249 p95 33.085
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[-0.000142, -0.000194, -0.000116], [-3.709619, -4.030206, -3.068445]]
+swift SSIM 0.967542 PSNR 35.100 median 11.109 p95 27.967
+lookup-swift SSIM 0.967645 PSNR 34.980 median 15.023 p95 29.476
+  swift minus row, means and paired 95% bounds (SSIM, ms) [[-0.000102, -0.000114, -9.6e-05], [-2.790365, -2.946371, -2.712362]]

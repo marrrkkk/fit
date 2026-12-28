@@ -1,5 +1,6 @@
 """NumPy-only inference with byte-checked Pillow JPEG output."""
 from pathlib import Path
+from functools import lru_cache
 import numpy as np
 from PIL import Image
 from .codec import CONFIGS, scaled, encode, search
@@ -163,7 +164,18 @@ def _screen_error(im, jpeg):
     return np.mean(diff * diff)
 
 
-def _quick(im, cap, sub, guess, optimize, minimum, swift=False):
+@lru_cache(maxsize=95)
+def _dark_tables(q):
+    """Keep constant 8x8 blocks exact for neutral gray levels near black."""
+    from io import BytesIO
+    with Image.open(BytesIO(encode(Image.new('RGB',(8,8)),q,2))) as probe:
+        # A uniform block's DC coefficient is eight times its shifted intensity.
+        # A step dividing eight avoids moving black and dark gray backgrounds.
+        return [[max(step for step in (1,2,4,8) if step <= table[0])] + table[1:]
+                for table in probe.quantization.values()]
+
+
+def _quick(im, cap, sub, guess, optimize, minimum, swift=False, dark=False):
     """Use a conservative first estimate and a measured local slope."""
     from io import BytesIO
     import math
@@ -176,7 +188,11 @@ def _quick(im, cap, sub, guess, optimize, minimum, swift=False):
     low_bytes = high_bytes = 0
     previous = None
     for attempt in range(6):
-        if optimize:
+        if dark and q < 90:
+            stream = BytesIO()
+            im.save(stream, "JPEG", qtables=_dark_tables(q), subsampling=sub, optimize=bool(optimize))
+            buf = stream.getvalue()
+        elif optimize:
             stream = BytesIO()
             im.save(stream, 'JPEG', quality=q, subsampling=sub, optimize=True)
             buf = stream.getvalue()
@@ -208,7 +224,7 @@ def _quick(im, cap, sub, guess, optimize, minimum, swift=False):
     return best
 
 
-def smart(im, cap, model, quality_model, *, minimum=1, swift=False):
+def smart(im, cap, model, quality_model, *, minimum=1, swift=False, guard=True):
     """Use optimized native JPEG on flat images when the budget is tight."""
     if im.mode != 'RGB' or min(im.size) < 32 or cap <= 0:
         raise ValueError('Use RGB input at least 32x32 and a positive cap')
@@ -217,22 +233,25 @@ def smart(im, cap, model, quality_model, *, minimum=1, swift=False):
     guesses = predict(x,quality_model)*95
     if len(scores) != 12 or len(guesses) != 12:
         raise ValueError('Smart mode requires Fit 0.5 weights')
-    return _select(im, cap, minimum, x, scores, guesses, swift) or adaptive(
+    return _select(im, cap, minimum, x, scores, guesses, swift, guard) or adaptive(
         im,cap,model,quality_model,minimum=minimum)
 
 
-def _select(im, cap, minimum, x, scores, guesses, swift=False):
+def _select(im, cap, minimum, x, scores, guesses, swift=False, guard=True):
     if x[15] < .5 or cap*8 >= .8*im.width*im.height:
         scores[10:] = -np.inf
     else:
         scores[:2] = -np.inf
+    dark = guard and x[15] >= .5 and x[27] > .5
+    if dark and guesses[11] < 12:
+        scores[11] = -np.inf
     for j in np.argsort(-scores):
         if not np.isfinite(scores[j]):
             continue
         scale, sub = CONFIGS[j%10]
         target = im if scale == 1 else im.resize(
             tuple(max(1,round(v*scale)) for v in im.size),Image.Resampling.BICUBIC)
-        buf = _quick(target,cap,sub,guesses[j],j>=10,minimum,swift)
+        buf = _quick(target,cap,sub,guesses[j],j>=10,minimum,swift,dark)
         if buf:
             return buf
     return None

@@ -12,11 +12,15 @@ from fit.codec import scaled, CONFIGS
 
 def main():
 
-    followup = '--followup' in sys.argv
-    label = 'followup' if followup else 'unseen'
+    terminal = '--terminal' in sys.argv
+    followup = terminal or '--followup' in sys.argv
+    guard = terminal or '--regression' in sys.argv
+    label = 'terminal' if terminal else 'followup' if followup else 'unseen'
     src=json.loads(Path(f'data/{label}.json').read_text())
     prev=[row for name in ('sources','holdout','extra')
           for row in json.loads(Path(f'data/{name}.json').read_text())]
+    if terminal:
+        prev += json.loads(Path('data/followup.json').read_text())
     if followup:
         prev += json.loads(Path('data/unseen.json').read_text())
     assert not {s['repo'].lower() for s in src} & {s['repo'].lower() for s in prev}
@@ -43,14 +47,14 @@ def main():
     qmodel=load('archive/v04/quality.npz')
     def run(name, im, cap):
         if name=='swift':
-            return smart(im,cap,*new,swift=True)
+            return smart(im,cap,*new,swift=True,guard=guard)
         if name=='smart':
-            return smart(im,cap,*new)
+            return smart(im,cap,*new,guard=guard)
         if name in ('lookup','lookup-swift'):
             v=features(im,cap,sparse=True)
             flat=v[15]>=.5
             scores,guesses=cells[flat,np.searchsorted(cells[flat],v[2])]
-            return _select(im,cap,1,v,scores.copy(),guesses,name=='lookup-swift') or run('native',im,cap)
+            return _select(im,cap,1,v,scores.copy(),guesses,name=='lookup-swift',guard) or run('native',im,cap)
         if name=='adaptive':
             return adaptive(im,cap,model,qmodel)
         r=rate_index(im,cap)
@@ -68,6 +72,8 @@ def main():
     methods=['smart','adaptive','pilot','rate','native','lookup']
     if followup:
         methods += ['swift','lookup-swift']
+    if '--regression' in sys.argv:
+        label += '-regression'
     with open(f'results/{label}.csv','w',newline='') as f:
         out=csv.writer(f,lineterminator='\n')
         out.writerow(['key','group','kind','bpp','cap','method','bytes','ssim','psnr','ms'])
